@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	cm "github.com/naman/r2d2/conversation_manager"
+	"github.com/redis/go-redis/v9"
 )
 
 // represents single path in application
@@ -39,9 +40,7 @@ func Success(
 	status int,
 	data any,
 ) {
-	JSONResponse(w, status, APIResponse{
-		Data: data,
-	})
+	JSONResponse(w, status, data)
 }
 
 func Error(
@@ -74,19 +73,37 @@ func pong(w http.ResponseWriter, r *http.Request) {
 	)
 }
 
-func new_chat_handler(conversation_manager *cm.ConversationManager) http.HandlerFunc {
+func new_chat_handler(
+	conversation_manager *cm.ConversationManager,
+	redis *redis.Client,
+) http.HandlerFunc {
 
 	return func(w http.ResponseWriter, r *http.Request) {
+
+		chat_resp, err := conversation_manager.InitializeNewChat(redis)
+
+		if err != nil {
+			Error(
+				w,
+				http.StatusInternalServerError,
+				err.Error(),
+			)
+			return
+		}
+
 		Success(
 			w,
 			http.StatusOK,
-			conversation_manager.InitializeNewChat(),
+			chat_resp,
 		)
 	}
 }
 
 // initialize all routes groups
-func InitializeRoutes(conversation_manager *cm.ConversationManager) (router *chi.Mux) {
+func InitializeRoutes(
+	conversation_manager *cm.ConversationManager,
+	redis *redis.Client,
+) (router *chi.Mux) {
 
 	router = chi.NewRouter()
 	router.Use(middleware.Logger)
@@ -96,7 +113,7 @@ func InitializeRoutes(conversation_manager *cm.ConversationManager) (router *chi
 	// health check api
 	router.Get("/health", health_check)
 	router.Get("/ping", pong)
-	router.Post("/new-chat", new_chat_handler(conversation_manager))
+	router.Post("/new-chat", new_chat_handler(conversation_manager, redis))
 
 	return router
 }

@@ -11,3 +11,5 @@
 # SENSITVE DATA #
 .gitconfig
 .env
+
+dump.rdb

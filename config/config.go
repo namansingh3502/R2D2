@@ -13,6 +13,7 @@ type Config struct {
 	OpenAIAPIKey string
 	OpenAIModel  string
 	Debug        bool
+	RedisURL     string
 }
 
 func getEnv(key, defaultValue string) string {
@@ -61,6 +62,7 @@ func Load() (*Config, error) {
 		OpenAIAPIKey: os.Getenv("OPENAI_API_KEY"),
 		OpenAIModel:  getEnv("OPENAI_MODEL", "gpt-5"),
 		Debug:        getEnvBool("DEBUG", false),
+		RedisURL:     getEnv("REDIS_URL", "localhost:6379"),
 	}
 
 	if err := cfg.Validate(); err != nil {
