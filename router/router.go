@@ -1,0 +1,102 @@
+package router
+
+import (
+	"encoding/json"
+	"net/http"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	cm "github.com/naman/r2d2/conversation_manager"
+)
+
+// represents single path in application
+type Route struct {
+	Path        string           // endpoint
+	Method      string           // GET, POST
+	Handler     http.HandlerFunc // method to handle the request
+	Description string           // endpoint description
+}
+
+type APIResponse struct {
+	Message string `json:"message,omitempty"`
+	Data    any    `json:"data,omitempty"`
+}
+
+func JSONResponse(
+	w http.ResponseWriter,
+	status int,
+	data any,
+) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+
+	_ = json.NewEncoder(w).Encode(data)
+}
+
+func Success(
+	w http.ResponseWriter,
+	status int,
+	data any,
+) {
+	JSONResponse(w, status, APIResponse{
+		Data: data,
+	})
+}
+
+func Error(
+	w http.ResponseWriter,
+	status int,
+	err string,
+) {
+	JSONResponse(w, status, APIResponse{
+		Message: err,
+	})
+}
+
+func health_check(w http.ResponseWriter, r *http.Request) {
+	Success(
+		w,
+		http.StatusOK,
+		map[string]any{
+			"message": "service is health",
+		},
+	)
+}
+
+func pong(w http.ResponseWriter, r *http.Request) {
+	Success(
+		w,
+		http.StatusOK,
+		map[string]any{
+			"message": "pong",
+		},
+	)
+}
+
+func new_chat_handler(conversation_manager *cm.ConversationManager) http.HandlerFunc {
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		Success(
+			w,
+			http.StatusOK,
+			conversation_manager.InitializeNewChat(),
+		)
+	}
+}
+
+// initialize all routes groups
+func InitializeRoutes(conversation_manager *cm.ConversationManager) (router *chi.Mux) {
+
+	router = chi.NewRouter()
+	router.Use(middleware.Logger)
+	router.Use(middleware.Recoverer)
+	router.Use(middleware.Timeout(60 * time.Second))
+
+	// health check api
+	router.Get("/health", health_check)
+	router.Get("/ping", pong)
+	router.Post("/new-chat", new_chat_handler(conversation_manager))
+
+	return router
+}
