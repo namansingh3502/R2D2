@@ -1,84 +1,95 @@
 package conversationmanager
 
 import (
-	"context"
-	"encoding/json"
 	"log/slog"
-	"time"
 
 	"github.com/google/uuid"
+	"github.com/naman/r2d2/chat"
 	llmclient "github.com/naman/r2d2/llm_client"
-	"github.com/naman/r2d2/prompt"
+	"github.com/naman/r2d2/redis"
 	"github.com/naman/r2d2/utils"
-	"github.com/redis/go-redis/v9"
 )
 
 // Owns the conversation lifecycle.
 // Speech->Text->Context->LLM->Response->Speech
 type ConversationManager struct {
-	prompt_manager *prompt.PromptManager
-	llm_client     *llmclient.LLMClient
-	// voice_clientt VoiceClient
-}
-
-type Chat struct {
-	Id         uuid.UUID `json:"id"`
-	MsgHistory []string  `json:"msg_history"`
-}
-
-type ChatResponse struct {
-	Id      uuid.UUID `json:"id"`
-	Content string    `json:"content"`
+	llm_client *llmclient.LLMClient
 }
 
 func NewConversationManager(
-	pm *prompt.PromptManager,
 	llm *llmclient.LLMClient,
 ) (*ConversationManager, error) {
 
 	return &ConversationManager{
-		llm_client:     llm,
-		prompt_manager: pm,
+		llm_client: llm,
 	}, nil
 }
 
-func (cm *ConversationManager) InitializeNewChat(redis *redis.Client) (*ChatResponse, error) {
+func (cm *ConversationManager) InitializeNewChat(
+	redis *redis.Redis,
+) (*chat.ChatResponse, error) {
 
-	chat := &Chat{
-		Id:         uuid.New(),
-		MsgHistory: []string{},
+	// set a new hello msg
+	systemPrompt := chat.Message{
+		Role:    "assistant",
+		Message: utils.SystemPrompt,
 	}
 
-	startup_msg := utils.GetStartupMessage()
-	chat.MsgHistory = append(chat.MsgHistory, startup_msg)
-
-	jsonBytes, err := json.Marshal(chat)
-	if err != nil {
-		slog.Error("Error while parsing chat", "chat_id", chat.Id, "error", err.Error())
-		return nil, err
+	// set a new hello msg
+	greeting := chat.Message{
+		Role:    "assistant",
+		Message: utils.GetStartupMessage(),
 	}
 
-	err = redis.Set(context.Background(), chat.Id.String(), jsonBytes, 24*time.Hour).Err()
-	if err != nil {
-		slog.Error("Error while saving chat", "chat_id", chat.Id, "error", err.Error())
-		return nil, err
+	// create a new session with sytem prompt and greeting and update cache
+	sessionChat := &chat.Chat{
+		Id: uuid.New(),
+		MsgHistory: []chat.Message{
+			systemPrompt,
+			greeting,
+		},
 	}
+	redis.StoreChat(sessionChat)
 
-	return &ChatResponse{
-		Id:      chat.Id,
-		Content: startup_msg,
+	return &chat.ChatResponse{
+		Id:      sessionChat.Id,
+		Content: sessionChat.MsgHistory[len(sessionChat.MsgHistory)-1].Message,
 	}, nil
 }
 
-func (cm *ConversationManager) ProcessMessage(request_bytes []byte) []byte {
+func (cm *ConversationManager) ProcessMessage(
+	chatID uuid.UUID,
+	message string,
+	r *redis.Redis,
+) (*chat.ChatResponse, error) {
 
-	// parse voice message to text
-	// build prompt
-	// make LLM call
-	// build response
-	// format audio bytes
+	// fetch older history of chat
+	session_chat, err := r.GetChat(chatID)
+	if err != nil {
+		slog.Error("ProcessMessage: ", "error", err.Error())
+		return nil, err
+	}
 
-	response_bytes := []byte("Response")
+	// create new message and store in session chat history
+	msg := chat.Message{
+		Role:    "user",
+		Message: message,
+	}
+	session_chat.MsgHistory = append(session_chat.MsgHistory, msg)
 
-	return response_bytes
+	// call LLM to process request
+	resp, err := cm.llm_client.Chat(session_chat)
+	if err != nil {
+		slog.Error("ProcessMessage: LLM request failed", "error", err.Error())
+		return nil, err
+	}
+
+	// store LLM response in chat history and update cache
+	session_chat.MsgHistory = append(session_chat.MsgHistory, *resp)
+	r.StoreChat(session_chat)
+
+	return &chat.ChatResponse{
+		Id:      session_chat.Id,
+		Content: session_chat.MsgHistory[len(session_chat.MsgHistory)-1].Message,
+	}, nil
 }

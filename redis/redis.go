@@ -2,12 +2,21 @@ package redis
 
 import (
 	"context"
+	"encoding/json"
+	"log/slog"
+	"time"
 
+	"github.com/google/uuid"
+	"github.com/naman/r2d2/chat"
 	"github.com/naman/r2d2/config"
 	"github.com/redis/go-redis/v9"
 )
 
-func NewRedisClient(cfg *config.Config) (*redis.Client, error) {
+type Redis struct {
+	Client *redis.Client
+}
+
+func NewRedisClient(cfg *config.Config) (*Redis, error) {
 
 	redis := redis.NewClient(
 		&redis.Options{
@@ -21,5 +30,41 @@ func NewRedisClient(cfg *config.Config) (*redis.Client, error) {
 		return nil, err
 	}
 
-	return redis, nil
+	return &Redis{
+		Client: redis,
+	}, nil
+}
+
+func (r *Redis) StoreChat(chat *chat.Chat) error {
+
+	jsonBytes, err := json.Marshal(chat)
+	if err != nil {
+		slog.Error("Error while parsing chat", "chat_id", chat.Id, "error", err.Error())
+		return err
+	}
+
+	err = r.Client.Set(context.Background(), chat.Id.String(), jsonBytes, 24*time.Hour).Err()
+	if err != nil {
+		slog.Error("Error while saving chat", "chat_id", chat.Id, "error", err.Error())
+		return err
+	}
+
+	return nil
+}
+
+func (r *Redis) GetChat(chatId uuid.UUID) (*chat.Chat, error) {
+
+	chatData, err := r.Client.Get(context.Background(), chatId.String()).Result()
+	if err == redis.Nil {
+		slog.Error("Chat not found", "chat_id", chatId)
+		return nil, err
+	}
+
+	var sessionChat chat.Chat
+	err = json.Unmarshal([]byte(chatData), &sessionChat)
+	if err != nil {
+		slog.Error("Error while parsing chat", "chat_id", chatId, "error", err.Error())
+		return nil, err
+	}
+	return &sessionChat, nil
 }

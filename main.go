@@ -9,7 +9,6 @@ import (
 	"github.com/naman/r2d2/config"
 	conversationmanager "github.com/naman/r2d2/conversation_manager"
 	llmclient "github.com/naman/r2d2/llm_client"
-	prompt "github.com/naman/r2d2/prompt"
 	"github.com/naman/r2d2/redis"
 	"github.com/naman/r2d2/router"
 )
@@ -36,14 +35,12 @@ func main() {
 		logger.Error("Failed to setup LLM LLM Client")
 		return
 	}
-	prompt_manager := prompt.PromptManager{}
 
 	logger.Info("LLM client setup successful")
 
 	// LLM Conversation + BOT movement control (future)
 	logger.Info("Setting up Coversation Manager")
 	conversation_manager, err := conversationmanager.NewConversationManager(
-		&prompt_manager,
 		llm_client,
 	)
 	if err != nil {
@@ -59,7 +56,7 @@ func main() {
 		logger.Error("Error while setting up redis", "error", err)
 		return
 	}
-	defer redis.Close()
+	defer redis.Client.Close()
 	logger.Info("Redis setup successfull")
 
 	// api endpoints
@@ -72,5 +69,5 @@ func main() {
 		return
 	}
 
-	defer redis.Close()
+	defer redis.Client.Close()
 }
