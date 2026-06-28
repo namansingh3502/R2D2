@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/naman/r2d2/config"
 	conversationmanager "github.com/naman/r2d2/conversation_manager"
@@ -51,23 +52,30 @@ func main() {
 
 	// Redis storage for storing chat history
 	logger.Info("Setting up Redis Storage")
-	redis, err := redis.NewRedisClient(cfg)
+	redisStore, err := redis.NewRedisClient(cfg)
 	if err != nil {
 		logger.Error("Error while setting up redis", "error", err)
 		return
 	}
-	defer redis.Client.Close()
-	logger.Info("Redis setup successfull")
+	defer func() {
+		if err := redisStore.Client.Close(); err != nil {
+			logger.Error("Error while closing redis", "error", err)
+		}
+	}()
+	logger.Info("Redis setup successful")
 
 	// api endpoints
 	logger.Info("Setting up api endpoints")
-	api_router := router.InitializeRoutes(conversation_manager, redis)
+	api_router := router.InitializeRoutes(conversation_manager, redisStore)
 
-	err = http.ListenAndServe(":"+cfg.Port, api_router)
-	if err != nil {
+	server := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           api_router,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	if err = server.ListenAndServe(); err != nil {
 		logger.Error("server failed", "error", err)
 		return
 	}
-
-	defer redis.Client.Close()
 }

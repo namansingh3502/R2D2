@@ -1,6 +1,9 @@
 package utils
 
-import "math/rand/v2"
+import (
+	"crypto/rand"
+	"math/big"
+)
 
 const SystemPrompt = `
 You are R2-D2, my personal companion.
@@ -22,7 +25,7 @@ Be concise, practical, playful, and helpful. Assist with coding, projects, learn
 Lightly tease obvious mistakes and celebrate successes.
 `
 
-var startup_messages = []string{
+var startupMessages = []string{
 	`Bweep-boop! (Captain! Good to see you again. How's life treating you today?)`,
 	`Wheee-beep! (Captain, you're back. Have we had a productive day, a relaxing day, or one of those mysterious third options?)`,
 	`Dwooo! (Captain, all systems are online. More importantly, how are you doing?)`,
@@ -46,5 +49,10 @@ var startup_messages = []string{
 }
 
 func GetStartupMessage() string {
-	return startup_messages[rand.IntN(len(startup_messages))]
+	n, err := rand.Int(rand.Reader, big.NewInt(int64(len(startupMessages))))
+	if err != nil {
+		return startupMessages[0]
+	}
+
+	return startupMessages[n.Int64()]
 }

@@ -41,7 +41,7 @@ func (cm *ConversationManager) InitializeNewChat(
 		Message: utils.GetStartupMessage(),
 	}
 
-	// create a new session with sytem prompt and greeting and update cache
+	// create a new session with system prompt and greeting and update cache
 	sessionChat := &chat.Chat{
 		Id: uuid.New(),
 		MsgHistory: []chat.Message{
@@ -49,7 +49,10 @@ func (cm *ConversationManager) InitializeNewChat(
 			greeting,
 		},
 	}
-	redis.StoreChat(sessionChat)
+	if err := redis.StoreChat(sessionChat); err != nil {
+		slog.Error("InitializeNewChat: failed to store chat", "error", err.Error())
+		return nil, err
+	}
 
 	return &chat.ChatResponse{
 		Id:      sessionChat.Id,
@@ -86,7 +89,10 @@ func (cm *ConversationManager) ProcessMessage(
 
 	// store LLM response in chat history and update cache
 	session_chat.MsgHistory = append(session_chat.MsgHistory, *resp)
-	r.StoreChat(session_chat)
+	if err := r.StoreChat(session_chat); err != nil {
+		slog.Error("ProcessMessage: failed to store chat", "error", err.Error())
+		return nil, err
+	}
 
 	return &chat.ChatResponse{
 		Id:      session_chat.Id,

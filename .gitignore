@@ -13,3 +13,7 @@
 .env
 
 dump.rdb
+
+# Local tool caches #
+######################
+.cache/

@@ -23,21 +23,6 @@ func getEnv(key, defaultValue string) string {
 	return defaultValue
 }
 
-func getEnvInt(key string, defaultValue int) int {
-	value := os.Getenv(key)
-
-	if value == "" {
-		return defaultValue
-	}
-
-	i, err := strconv.Atoi(value)
-	if err != nil {
-		return defaultValue
-	}
-
-	return i
-}
-
 func getEnvBool(key string, defaultValue bool) bool {
 	value := os.Getenv(key)
 

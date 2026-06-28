@@ -3,6 +3,7 @@ package redis
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"time"
 
@@ -55,8 +56,12 @@ func (r *Redis) StoreChat(chat *chat.Chat) error {
 func (r *Redis) GetChat(chatId uuid.UUID) (*chat.Chat, error) {
 
 	chatData, err := r.Client.Get(context.Background(), chatId.String()).Result()
-	if err == redis.Nil {
+	if errors.Is(err, redis.Nil) {
 		slog.Error("Chat not found", "chat_id", chatId)
+		return nil, err
+	}
+	if err != nil {
+		slog.Error("Error while getting chat", "chat_id", chatId, "error", err.Error())
 		return nil, err
 	}
 

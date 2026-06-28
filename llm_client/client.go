@@ -2,6 +2,7 @@ package llmclient
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -52,7 +53,7 @@ func (c *LLMClient) sendRequest(path string, payload any, result any) error {
 	}
 
 	endpoint := strings.TrimRight(c.URL, "/") + path
-	req, err := http.NewRequest(http.MethodPost, endpoint, bytes.NewReader(requestBody))
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, endpoint, bytes.NewReader(requestBody))
 	if err != nil {
 		return err
 	}
@@ -63,7 +64,9 @@ func (c *LLMClient) sendRequest(path string, payload any, result any) error {
 	if err != nil {
 		return err
 	}
-	defer httpResp.Body.Close()
+	defer func() {
+		_ = httpResp.Body.Close()
+	}()
 
 	body, err := io.ReadAll(httpResp.Body)
 	if err != nil {
