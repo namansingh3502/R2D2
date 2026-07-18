@@ -9,11 +9,12 @@ import (
 )
 
 type Config struct {
-	Port      string
-	Debug     bool
-	RedisURL  string
-	Model     string
-	OllamaURL string
+	Port           string
+	Debug          bool
+	RedisURL       string
+	Model          string
+	OllamaURL      string
+	MovementAPIURL string
 }
 
 func getEnv(key, defaultValue string) string {
@@ -43,11 +44,12 @@ func Load() (*Config, error) {
 	_ = godotenv.Load()
 
 	cfg := &Config{
-		Port:      getEnv("PORT", "8080"),
-		Debug:     getEnvBool("DEBUG", false),
-		RedisURL:  getEnv("REDIS_URL", "localhost:6379"),
-		Model:     getEnv("OLLAMA_MODEL", ""),
-		OllamaURL: getEnv("OLLAMA_URL", ""),
+		Port:           getEnv("PORT", "8080"),
+		Debug:          getEnvBool("DEBUG", false),
+		RedisURL:       getEnv("REDIS_URL", "localhost:6379"),
+		Model:          getEnv("OLLAMA_MODEL", ""),
+		OllamaURL:      getEnv("OLLAMA_URL", ""),
+		MovementAPIURL: getEnv("MOVEMENT_API_URL", "http://127.0.0.1:8000"),
 	}
 
 	if err := cfg.Validate(); err != nil {

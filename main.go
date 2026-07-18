@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -17,8 +16,6 @@ import (
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
-
-	fmt.Println("Booting up server.....")
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -36,6 +33,11 @@ func main() {
 		logger.Error("Failed to setup LLM LLM Client")
 		return
 	}
+	defer func() {
+		if err := llm_client.Close(); err != nil {
+			logger.Error("Error while closing LLM client", "error", err)
+		}
+	}()
 
 	logger.Info("LLM client setup successful")
 
