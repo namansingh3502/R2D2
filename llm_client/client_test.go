@@ -18,7 +18,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 	}{
 		{
 			name:      "forward",
-			message:   "r2d2 move forward",
+			message:   "jarvis move forward",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -26,7 +26,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "go straight",
-			message:   "r2d2 move straight",
+			message:   "jarvis move straight",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -34,7 +34,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "move front",
-			message:   "r2d2 move front",
+			message:   "jarvis move front",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -42,7 +42,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "hinglish aage jao",
-			message:   "r2d2 move aage jao",
+			message:   "jarvis move aage jao",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -50,7 +50,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "move front for one sec",
-			message:   "r2d2 move front for one sec",
+			message:   "jarvis move front for one sec",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -58,7 +58,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "move front for 500 milliseconds",
-			message:   "r2d2 move front for 500 milliseconds",
+			message:   "jarvis move front for 500 milliseconds",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  500 * time.Millisecond,
@@ -66,7 +66,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "move front for 500 ms",
-			message:   "r2d2 move front for 500 ms",
+			message:   "jarvis move front for 500 ms",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  500 * time.Millisecond,
@@ -74,7 +74,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "move back",
-			message:   "r2d2 move back",
+			message:   "jarvis move back",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionBackward,
 			duration:  time.Second,
@@ -82,7 +82,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "hinglish piche jao",
-			message:   "r2d2 move piche jao",
+			message:   "jarvis move piche jao",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionBackward,
 			duration:  time.Second,
@@ -90,7 +90,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "move back for two seconds",
-			message:   "r2d2 move back for two seconds",
+			message:   "jarvis move back for two seconds",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionBackward,
 			duration:  2 * time.Second,
@@ -98,7 +98,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "go forward command",
-			message:   "r2d2 go forward",
+			message:   "jarvis go forward",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -106,7 +106,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "go backward command",
-			message:   "r2d2 go backward",
+			message:   "jarvis go backward",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionBackward,
 			duration:  time.Second,
@@ -114,7 +114,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "left",
-			message:   "r2d2 move left",
+			message:   "jarvis move left",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionLeft,
 			duration:  100 * time.Millisecond,
@@ -122,7 +122,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "hinglish baaye",
-			message:   "r2d2 move baaye",
+			message:   "jarvis move baaye",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionLeft,
 			duration:  100 * time.Millisecond,
@@ -130,7 +130,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "turn left command",
-			message:   "r2d2 turn left",
+			message:   "jarvis turn left",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionLeft,
 			duration:  100 * time.Millisecond,
@@ -138,7 +138,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "right",
-			message:   "r2d2 move right",
+			message:   "jarvis move right",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -146,7 +146,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "turn right command",
-			message:   "r2d2 turn right",
+			message:   "jarvis turn right",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -154,7 +154,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "hinglish daaye",
-			message:   "r2d2 move daaye",
+			message:   "jarvis move daaye",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -162,7 +162,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "go right",
-			message:   "r2d2 move go right",
+			message:   "jarvis move go right",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -170,7 +170,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "rotate left",
-			message:   "r2d2 move rotate left",
+			message:   "jarvis move rotate left",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRotateCCW,
 			duration:  100 * time.Millisecond,
@@ -178,7 +178,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "rotate clockwise",
-			message:   "r2d2 move rotate clockwise",
+			message:   "jarvis move rotate clockwise",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRotateCW,
 			duration:  100 * time.Millisecond,
@@ -186,7 +186,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "turn cw command",
-			message:   "r2d2 turn cw",
+			message:   "jarvis turn cw",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRotateCW,
 			duration:  100 * time.Millisecond,
@@ -194,7 +194,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "turn acw command",
-			message:   "r2d2 turn acw",
+			message:   "jarvis turn acw",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRotateCCW,
 			duration:  100 * time.Millisecond,
@@ -202,7 +202,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "rotate right",
-			message:   "r2d2 move spin right",
+			message:   "jarvis move spin right",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRotateCW,
 			duration:  100 * time.Millisecond,
@@ -210,7 +210,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "multiple directions",
-			message:   "r2d2 move forward then left",
+			message:   "jarvis move forward then left",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -218,7 +218,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "hinglish phir sequence",
-			message:   "r2d2 move aage phir daaye",
+			message:   "jarvis move aage phir daaye",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
@@ -226,7 +226,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "duration supported",
-			message:   "r2d2 move forward for 2 seconds",
+			message:   "jarvis move forward for 2 seconds",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  2 * time.Second,
@@ -234,12 +234,12 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:    "unsupported minute duration is ambiguous",
-			message: "r2d2 move forward for 1 minute",
+			message: "jarvis move forward for 1 minute",
 			intent:  "ambiguous",
 		},
 		{
 			name:    "unparsed duration cue is ambiguous",
-			message: "r2d2 move forward for a little bit",
+			message: "jarvis move forward for a little bit",
 			intent:  "ambiguous",
 		},
 		{
@@ -248,24 +248,24 @@ func TestClassifyMovementLocally(t *testing.T) {
 			intent:  "none",
 		},
 		{
-			name:      "bare hinglish r2d2 jao command is movement",
-			message:   "r2d2 aage jao",
+			name:      "bare hinglish jarvis jao command is movement",
+			message:   "jarvis aage jao",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionForward,
 			duration:  time.Second,
 			steps:     1,
 		},
 		{
-			name:      "bare hinglish r2d2 piche jao command is movement",
-			message:   "r2d2 piche jao",
+			name:      "bare hinglish jarvis piche jao command is movement",
+			message:   "jarvis piche jao",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionBackward,
 			duration:  time.Second,
 			steps:     1,
 		},
 		{
-			name:      "bare hinglish r2d2 peeche jao command is movement",
-			message:   "r2d2 peeche jao",
+			name:      "bare hinglish jarvis peeche jao command is movement",
+			message:   "jarvis peeche jao",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionBackward,
 			duration:  time.Second,
@@ -273,7 +273,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "bare right jao is right turn",
-			message:   "r2d2 right jao",
+			message:   "jarvis right jao",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -281,7 +281,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "bare right ghumo is right turn",
-			message:   "r2d2 right ghumo",
+			message:   "jarvis right ghumo",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -289,7 +289,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "bare daaye ghumo is right turn",
-			message:   "r2d2 daaye ghumo",
+			message:   "jarvis daaye ghumo",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionRight,
 			duration:  100 * time.Millisecond,
@@ -297,7 +297,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "bare left ghumo is left turn",
-			message:   "r2d2 left ghumo",
+			message:   "jarvis left ghumo",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionLeft,
 			duration:  100 * time.Millisecond,
@@ -305,7 +305,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "bare baaye ghumo is left turn",
-			message:   "r2d2 baaye ghumo",
+			message:   "jarvis baaye ghumo",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionLeft,
 			duration:  100 * time.Millisecond,
@@ -313,7 +313,7 @@ func TestClassifyMovementLocally(t *testing.T) {
 		},
 		{
 			name:      "hinglish stop",
-			message:   "r2d2 move ruko",
+			message:   "jarvis move ruko",
 			intent:    "movement",
 			direction: vehiclemovementcontrol.DirectionStop,
 			steps:     1,
@@ -369,7 +369,7 @@ func TestValidateLLMMovementClassification(t *testing.T) {
 }
 
 func TestClassifyMovementLocallySequenceSteps(t *testing.T) {
-	classification := classifyMovementLocally("r2d2 move forward then right for 500 ms then stop")
+	classification := classifyMovementLocally("jarvis move forward then right for 500 ms then stop")
 	if classification.Intent != "movement" {
 		t.Fatalf("Intent = %q, want movement", classification.Intent)
 	}

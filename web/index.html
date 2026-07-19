@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jarvis Voice Console</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Jarvis Voice Console</h1>
+        <p id="sessionLabel">Session: starting</p>
+      </div>
+      <button id="newChatBtn" type="button">New Chat</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel chat-panel">
+        <div class="panel-head">
+          <h2>AI Chat</h2>
+          <span id="chatStatus" class="status">Idle</span>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <form id="chatForm" class="composer">
+          <input id="chatInput" type="text" autocomplete="off" placeholder="Message Jarvis">
+          <button type="submit">Send</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>TTS</h2>
+          <span id="ttsStatus" class="status">Idle</span>
+        </div>
+        <textarea id="ttsText" rows="5" placeholder="Text to speak">Hello from Jarvis.</textarea>
+        <div class="actions">
+          <button id="speakBtn" type="button">Speak</button>
+        </div>
+        <audio id="ttsAudio" controls></audio>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>STT</h2>
+          <span id="sttStatus" class="status">Idle</span>
+        </div>
+        <div class="meter">
+          <div id="levelBar"></div>
+        </div>
+        <div class="actions">
+          <button id="recordSttBtn" type="button">Record</button>
+          <button id="stopSttBtn" type="button" disabled>Stop</button>
+        </div>
+        <output id="sttTranscript" class="transcript"></output>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Voice Chat</h2>
+          <span id="voiceStatus" class="status">Idle</span>
+        </div>
+        <div class="actions">
+          <button id="recordVoiceBtn" type="button">Record</button>
+          <button id="stopVoiceBtn" type="button" disabled>Stop</button>
+        </div>
+        <div class="voice-result">
+          <p><strong>You</strong><span id="voiceTranscript"></span></p>
+          <p><strong>Jarvis</strong><span id="voiceResponse"></span></p>
+        </div>
+        <audio id="voiceAudio" controls></audio>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Movement</h2>
+          <span id="movementStatus" class="status">Idle</span>
+        </div>
+        <div class="movement-grid">
+          <button data-direction="forward" type="button">Forward</button>
+          <button data-direction="left" type="button">Left</button>
+          <button data-direction="stop" type="button">Stop</button>
+          <button data-direction="right" type="button">Right</button>
+          <button data-direction="backward" type="button">Back</button>
+          <button data-direction="rotate_ccw" type="button">Rotate CCW</button>
+          <button data-direction="rotate_cw" type="button">Rotate CW</button>
+        </div>
+        <output id="movementOutput" class="transcript"></output>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

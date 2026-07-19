@@ -11,6 +11,7 @@ import (
 	llmclient "github.com/naman/r2d2/llm_client"
 	"github.com/naman/r2d2/redis"
 	"github.com/naman/r2d2/router"
+	voiceclient "github.com/naman/r2d2/voice_client"
 )
 
 func main() {
@@ -52,6 +53,14 @@ func main() {
 	}
 	logger.Info("Conversation manager setup successful")
 
+	logger.Info("Setting up voice client")
+	voiceClient, err := voiceclient.NewVoiceClient(cfg)
+	if err != nil {
+		logger.Error("Failed to setup voice client", "error", err)
+		return
+	}
+	logger.Info("Voice client setup successful")
+
 	// Redis storage for storing chat history
 	logger.Info("Setting up Redis Storage")
 	redisStore, err := redis.NewRedisClient(cfg)
@@ -68,7 +77,7 @@ func main() {
 
 	// api endpoints
 	logger.Info("Setting up api endpoints")
-	api_router := router.InitializeRoutes(conversation_manager, redisStore)
+	api_router := router.InitializeRoutes(conversation_manager, redisStore, voiceClient, llm_client.Movement)
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,

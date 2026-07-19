@@ -117,7 +117,7 @@ func (c *LLMClient) sendRequest(path string, payload any, result any) error {
 	}
 
 	if httpResp.StatusCode < http.StatusOK || httpResp.StatusCode >= http.StatusMultipleChoices {
-		return fmt.Errorf("ollama request failed: status=%d body=%s", httpResp.StatusCode, string(body))
+		return fmt.Errorf("ollama request failed: status=%d message=%s", httpResp.StatusCode, ollamaErrorMessage(body))
 	}
 
 	if err := json.Unmarshal(body, result); err != nil {
@@ -125,6 +125,26 @@ func (c *LLMClient) sendRequest(path string, payload any, result any) error {
 	}
 
 	return nil
+}
+
+func ollamaErrorMessage(body []byte) string {
+	var outer struct {
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal(body, &outer); err != nil || outer.Error == "" {
+		return string(body)
+	}
+
+	var nested struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal([]byte(outer.Error), &nested); err == nil && nested.Error.Message != "" {
+		return nested.Error.Message
+	}
+
+	return outer.Error
 }
 
 func (c *LLMClient) Chat(
@@ -162,7 +182,7 @@ func (c *LLMClient) Chat(
 			slog.Info("movement intent rejected as ambiguous", "chat_id", session_chat.Id, "reason", classification.Reason)
 			return &chat.Message{
 				Role:    "assistant",
-				Message: "Bweep-boop! (Use one movement after 'r2d2 move', captain: forward, back, left, right, rotate clockwise, rotate counterclockwise, or stop.)",
+				Message: "Use one movement after 'jarvis move': forward, back, left, right, rotate clockwise, rotate counterclockwise, or stop.",
 			}, nil
 		}
 	}
@@ -242,20 +262,20 @@ func classifyMovementLocally(message string) *movementClassification {
 }
 
 func movementCommand(message string) (string, bool) {
-	if strings.HasPrefix(message, " r2d2 move ") {
-		return strings.TrimSpace(strings.TrimPrefix(message, " r2d2 move ")), true
+	if strings.HasPrefix(message, " jarvis move ") {
+		return strings.TrimSpace(strings.TrimPrefix(message, " jarvis move ")), true
 	}
-	if strings.HasPrefix(message, " r2d2 go ") {
-		return strings.TrimSpace(strings.TrimPrefix(message, " r2d2 go ")), true
+	if strings.HasPrefix(message, " jarvis go ") {
+		return strings.TrimSpace(strings.TrimPrefix(message, " jarvis go ")), true
 	}
-	if strings.HasPrefix(message, " r2d2 turn ") {
-		return strings.TrimSpace(strings.TrimPrefix(message, " r2d2 turn ")), true
+	if strings.HasPrefix(message, " jarvis turn ") {
+		return strings.TrimSpace(strings.TrimPrefix(message, " jarvis turn ")), true
 	}
-	if strings.HasPrefix(message, " r2d2 ") && strings.HasSuffix(message, " jao ") {
-		return strings.TrimSpace(strings.TrimPrefix(message, " r2d2 ")), true
+	if strings.HasPrefix(message, " jarvis ") && strings.HasSuffix(message, " jao ") {
+		return strings.TrimSpace(strings.TrimPrefix(message, " jarvis ")), true
 	}
-	if strings.HasPrefix(message, " r2d2 ") && strings.HasSuffix(message, " ghumo ") {
-		return strings.TrimSpace(strings.TrimPrefix(message, " r2d2 ")), true
+	if strings.HasPrefix(message, " jarvis ") && strings.HasSuffix(message, " ghumo ") {
+		return strings.TrimSpace(strings.TrimPrefix(message, " jarvis ")), true
 	}
 	return "", false
 }
@@ -397,14 +417,14 @@ func unmarshalJSONObject(content string, result any) error {
 	return json.Unmarshal([]byte(content[start:end+1]), result)
 }
 
-const movementFallbackPrompt = `Parse only r2d2 movement commands.
+const movementFallbackPrompt = `Parse only jarvis movement commands.
 
-The user message must use one of the supported r2d2 movement command forms. Return JSON only:
+The user message must use one of the supported jarvis movement command forms. Return JSON only:
 {"intent":"movement|ambiguous|none","reason":"short","steps":[{"direction":"forward|backward|left|right|rotate_cw|rotate_ccw|stop","duration_ms":1000}]}
 
 Rules:
-- If the message starts with "r2d2 move" or "r2d2 go" or "r2d2 turn", parse it as a movement command.
-- If the message matches "r2d2 * jao" or "r2d2 * ghumo", parse it as a movement command.
+- If the message starts with "jarvis move" or "jarvis go" or "jarvis turn", parse it as a movement command.
+- If the message matches "jarvis * jao" or "jarvis * ghumo", parse it as a movement command.
 - Otherwise return intent "none".
 - Each step must contain exactly one supported direction.
 - Split multi-step commands into ordered steps when the user says then, phir, jake, jaake, or fir.
@@ -635,7 +655,7 @@ func (c *LLMClient) executeMovement(classification *movementClassification) (*ch
 		if err := c.executeMovementStep(i, len(classification.Steps), step); err != nil {
 			return &chat.Message{
 				Role:    "assistant",
-				Message: fmt.Sprintf("Dwooo-beep! (Movement step %d failed, captain: %s)", i+1, err.Error()),
+				Message: fmt.Sprintf("Movement step %d failed: %s", i+1, err.Error()),
 			}, nil
 		}
 	}
@@ -645,18 +665,18 @@ func (c *LLMClient) executeMovement(classification *movementClassification) (*ch
 		if step.Duration > 0 && step.Direction != vehiclemovementcontrol.DirectionStop {
 			return &chat.Message{
 				Role:    "assistant",
-				Message: fmt.Sprintf("Beep-boop! (%s for %s, then stop, captain.)", step.Direction, step.Duration.String()),
+				Message: fmt.Sprintf("%s for %s, then stop.", step.Direction, step.Duration.String()),
 			}, nil
 		}
 		return &chat.Message{
 			Role:    "assistant",
-			Message: fmt.Sprintf("Beep-boop! (%s command accepted, captain.)", step.Direction),
+			Message: fmt.Sprintf("%s command accepted.", step.Direction),
 		}, nil
 	}
 
 	return &chat.Message{
 		Role:    "assistant",
-		Message: fmt.Sprintf("Beep-boop! (%d movement steps completed, captain.)", len(classification.Steps)),
+		Message: fmt.Sprintf("%d movement steps completed.", len(classification.Steps)),
 	}, nil
 }
 

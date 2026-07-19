@@ -1,7 +1,7 @@
 # Movement Control API for LLM Clients
 
 Use this document as the complete contract for an LLM or LLM-controlled agent
-that needs to operate the `r2d2-server` movement API.
+that needs to operate the Jarvis robot movement API.
 
 ## LLM Integration Contract
 

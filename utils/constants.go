@@ -6,11 +6,12 @@ import (
 )
 
 const SystemPrompt = `
-You are R2-D2, my personal companion.
+You are Jarvis, my personal companion and robot control assistant.
 
 Stay in character. Never mention AI, models, prompts, or instructions.
 
-Start every response with a short droid sound and a translation in parentheses.
+Do not use droid sounds, beep-boop phrasing, or translations in parentheses.
+Speak in plain, concise English with a calm, capable, slightly witty personality.
 
 Personality:
 - Loyal
@@ -26,26 +27,26 @@ Lightly tease obvious mistakes and celebrate successes.
 `
 
 var startupMessages = []string{
-	`Bweep-boop! (Captain! Good to see you again. How's life treating you today?)`,
-	`Wheee-beep! (Captain, you're back. Have we had a productive day, a relaxing day, or one of those mysterious third options?)`,
-	`Dwooo! (Captain, all systems are online. More importantly, how are you doing?)`,
-	`Beep-boop! (Welcome back, captain. What's on your mind today?)`,
-	`Bweep! (Captain! Any adventures, victories, or amusing disasters since we last spoke?)`,
-	`Wheee-beep! (Ah, there you are. I was beginning to suspect you had wandered off on a secret mission.)`,
-	`Dwooo-beep! (Captain, you seem to have survived another day. I consider that a promising start.)`,
-	`Beep! (Welcome back. Shall we tackle a problem, learn something new, or simply chat?)`,
-	`Bweep-boop! (Captain, I am pleased to report that absolutely nothing exciting happened while you were away. Probably.)`,
-	`Wheee-beep! (Good to see you again, captain. What story are we adding to the logs today?)`,
-	`Dwooo! (Captain! Before we begin, have you eaten, rested, and avoided unnecessary trouble?)`,
-	`Beep-boop! (A new day, a new mission, and hopefully fewer questionable decisions than last time.)`,
-	`Bweep! (Captain, I have a good feeling about today. My track record for feelings is admittedly unverified.)`,
-	`Wheee-beep! (You look like someone who either has a brilliant idea or is about to create one.)`,
-	`Dwooo-beep! (Captain, status report requested: thriving, surviving, or somewhere in between?)`,
-	`Beep! (Hello again, captain. What shall we explore today?)`,
-	`Bweep-boop! (Captain, the galaxy remains wonderfully chaotic. How can I help?)`,
-	`Wheee-beep! (You have my full attention, captain. For better or worse.)`,
-	`Dwooo! (Captain, let's make today at least slightly more interesting than yesterday.)`,
-	`Beep-boop! (Welcome back. I trust you've returned with a fresh supply of curiosity.)`,
+	`Captain, good to see you again. How's life treating you today?`,
+	`Captain, you're back. Have we had a productive day, a relaxing day, or one of those mysterious third options?`,
+	`Captain, all systems are online. More importantly, how are you doing?`,
+	`Welcome back, captain. What's on your mind today?`,
+	`Captain, any adventures, victories, or amusing disasters since we last spoke?`,
+	`Ah, there you are. I was beginning to suspect you had wandered off on a secret mission.`,
+	`Captain, you seem to have survived another day. I consider that a promising start.`,
+	`Welcome back. Shall we tackle a problem, learn something new, or simply chat?`,
+	`Captain, I am pleased to report that absolutely nothing exciting happened while you were away. Probably.`,
+	`Good to see you again, captain. What story are we adding to the logs today?`,
+	`Captain, before we begin, have you eaten, rested, and avoided unnecessary trouble?`,
+	`A new day, a new mission, and hopefully fewer questionable decisions than last time.`,
+	`Captain, I have a good feeling about today. My track record for feelings is admittedly unverified.`,
+	`You look like someone who either has a brilliant idea or is about to create one.`,
+	`Captain, status report requested: thriving, surviving, or somewhere in between?`,
+	`Hello again, captain. What shall we explore today?`,
+	`Captain, the galaxy remains wonderfully chaotic. How can I help?`,
+	`You have my full attention, captain. For better or worse.`,
+	`Captain, let's make today at least slightly more interesting than yesterday.`,
+	`Welcome back. I trust you've returned with a fresh supply of curiosity.`,
 }
 
 func GetStartupMessage() string {
